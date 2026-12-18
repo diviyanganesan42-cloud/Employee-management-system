@@ -1,0 +1,328 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EMS | Employee Details</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .details-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 28px;
+            margin-top: 22px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+        }
+
+        .details-profile {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 24px;
+        }
+
+        .profile-avatar {
+            width: 76px;
+            height: 76px;
+            min-width: 76px;
+            border-radius: 18px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-size: 30px;
+            font-weight: 800;
+        }
+
+        .profile-heading h2 {
+            margin: 0 0 8px;
+            color: #0f172a;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-heading p {
+            margin: 0;
+            color: #64748b;
+        }
+
+        .employee-id-badge {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 5px 10px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .detail-item {
+            padding: 18px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            min-width: 0;
+        }
+
+        .detail-label {
+            display: block;
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 9px;
+            font-weight: 600;
+        }
+
+        .detail-value {
+            display: block;
+            color: #0f172a;
+            font-size: 16px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .details-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 26px;
+        }
+
+        .details-btn {
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            border: none;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .back-btn {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .edit-btn {
+            background: #2563eb;
+            color: #ffffff;
+        }
+
+        .details-btn:hover {
+            opacity: 0.88;
+        }
+
+        @media (max-width: 600px) {
+            .details-card {
+                padding: 18px;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .details-profile {
+                align-items: flex-start;
+            }
+
+            .profile-avatar {
+                width: 58px;
+                height: 58px;
+                min-width: 58px;
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body class="ems-layout">
+
+    <!-- HEADER -->
+    <header class="ems-topbar ems-centered-header">
+
+        <div class="ems-header-brand">
+            <div class="ems-logo">EMS</div>
+            <h1>Employee Management System</h1>
+            <p>Smart • Simple • Efficient</p>
+        </div>
+
+        <a class="ems-logout" href="{{ url_for('logout') }}">
+            Logout ↗
+        </a>
+
+    </header>
+
+    <div class="ems-main">
+
+        <!-- SIDEBAR -->
+        <aside class="ems-sidebar">
+
+            <p class="ems-menu-label">MAIN MENU</p>
+
+            <a class="ems-nav"
+               href="{{ url_for('dashboard') }}">
+                <span>▦</span> Dashboard
+            </a>
+
+            <p class="ems-menu-label">EMPLOYEE SERVICES</p>
+
+            <a class="ems-nav"
+               href="{{ url_for('add_employee') }}">
+                <span>＋</span> Add Employee
+            </a>
+
+            <a class="ems-nav active"
+               href="{{ url_for('view_employees') }}">
+                <span>▤</span> View Employees
+            </a>
+
+            <a class="ems-nav"
+               href="{{ url_for('view_employees') }}">
+                <span>✎</span> Update Employee
+            </a>
+
+            <a class="ems-nav"
+               href="{{ url_for('view_employees') }}">
+                <span>⌫</span> Delete Employee
+            </a>
+
+            <a class="ems-nav"
+               href="{{ url_for('search_employee') }}">
+                <span>⌕</span> Search Employee
+            </a>
+
+            <a class="ems-nav"
+               href="{{ url_for('view_employees') }}">
+                <span>♙</span> View Employee Details
+            </a>
+
+            <div class="ems-sidebar-bottom">
+                <p>Logged in as</p>
+                <strong>Administrator</strong>
+
+                <a class="ems-nav ems-logout-side"
+                   href="{{ url_for('logout') }}">
+                    <span>⇥</span> Logout
+                </a>
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="ems-content">
+
+            <div class="ems-page-title">
+                <div>
+                    <p class="ems-eyebrow">EMPLOYEE DATABASE</p>
+                    <h2>Employee Details</h2>
+                    <p>View the complete information of this employee.</p>
+                </div>
+
+                <div class="ems-date-icon">♙</div>
+            </div>
+
+            <!-- EMPLOYEE PROFILE -->
+            <section class="details-card">
+
+                <div class="details-profile">
+
+                    <div class="profile-avatar">♙</div>
+
+                    <div class="profile-heading">
+                        <h2>{{ employee['name'] }}</h2>
+
+                        <p>{{ employee['department'] }}</p>
+
+                        <span class="employee-id-badge">
+                            Employee ID: {{ employee['id'] }}
+                        </span>
+                    </div>
+
+                </div>
+
+                <!-- DETAILS GRID -->
+                <div class="details-grid">
+
+                    <div class="detail-item">
+                        <span class="detail-label">Employee ID</span>
+                        <span class="detail-value">
+                            {{ employee['id'] }}
+                        </span>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">Employee Name</span>
+                        <span class="detail-value">
+                            {{ employee['name'] }}
+                        </span>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">Department</span>
+                        <span class="detail-value">
+                            {{ employee['department'] }}
+                        </span>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">Phone Number</span>
+                        <span class="detail-value">
+                            {{ employee['phone'] or 'Not provided' }}
+                        </span>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">Email Address</span>
+                        <span class="detail-value">
+                            {{ employee['email'] or 'Not provided' }}
+                        </span>
+                    </div>
+
+                </div>
+
+                <!-- ACTION BUTTONS -->
+                <div class="details-actions">
+
+                    <a class="details-btn back-btn"
+                       href="{{ url_for('view_employees') }}">
+                        ← Back to Employees
+                    </a>
+
+                    <a class="details-btn edit-btn"
+                       href="{{ url_for(
+                           'update_employee',
+                           employee_id=employee['id']
+                       ) }}">
+                        ✎ Update Employee
+                    </a>
+
+                </div>
+
+            </section>
+
+            <footer class="ems-footer">
+                © 2026 Employee Management System · Admin Portal
+            </footer>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

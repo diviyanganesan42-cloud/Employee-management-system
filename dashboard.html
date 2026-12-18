@@ -1,0 +1,679 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EMS | Admin Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            width: 100%;
+            min-height: 100%;
+        }
+
+        body.ems-layout {
+            width: 100%;
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .ems-topbar {
+            width: 100%;
+            min-height: 90px;
+            padding: 12px 28px;
+        }
+
+        .ems-main {
+            display: flex;
+            align-items: stretch;
+            width: 100%;
+            min-height: calc(100vh - 90px);
+            gap: 0;
+        }
+
+        .ems-sidebar {
+            flex: 0 0 245px;
+            width: 245px;
+            min-width: 0;
+            min-height: calc(100vh - 90px);
+        }
+
+        .ems-content {
+            flex: 1;
+            width: 0;
+            min-width: 0;
+            padding: 26px 30px;
+        }
+
+        .ems-page-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .ems-summary {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+
+        .ems-summary-card {
+            display: block;
+            min-width: 0;
+            padding: 20px;
+            text-decoration: none;
+            color: inherit;
+            border-radius: 14px;
+            transition: transform 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .ems-summary-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+        }
+
+        .ems-feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+            width: 100%;
+        }
+
+        .ems-feature {
+            display: block;
+            min-width: 0;
+            padding: 22px;
+            text-decoration: none;
+            color: inherit;
+            border-radius: 14px;
+            transition: transform 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .ems-feature:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.09);
+        }
+
+        .ems-feature h3 {
+            margin-bottom: 8px;
+        }
+
+        .ems-feature p {
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .ems-feature-link {
+            display: inline-block;
+            margin-top: 12px;
+            font-weight: 600;
+        }
+
+        .ems-date-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .orange-icon {
+            background: #ffedd5;
+            color: #c2410c;
+        }
+
+        .red-icon {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .teal-icon {
+            background: #ccfbf1;
+            color: #0f766e;
+        }
+
+        .ems-nav {
+            display: block;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .ems-nav:hover {
+            opacity: 0.85;
+        }
+
+        .ems-sidebar-bottom {
+            margin-top: auto;
+        }
+
+        .ems-footer {
+            margin-top: 28px;
+        }
+
+        /* Quick Search */
+        .ems-quick-search {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 26px;
+        }
+
+        .ems-quick-search input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .ems-quick-search button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* Recent Employees */
+        .ems-recent-card {
+            margin-top: 28px;
+            padding: 20px;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .ems-recent-card h2 {
+            margin-top: 0;
+        }
+
+        .ems-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .ems-recent-table {
+            width: 100%;
+            min-width: 520px;
+            border-collapse: collapse;
+        }
+
+        .ems-recent-table th,
+        .ems-recent-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .ems-recent-table th {
+            font-weight: 700;
+        }
+
+        .ems-recent-table a {
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .ems-empty-message {
+            padding: 16px 0;
+        }
+
+        .ems-live-time {
+            margin-top: 6px;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .ems-feature:focus-visible,
+        .ems-summary-card:focus-visible,
+        .ems-nav:focus-visible,
+        .ems-logout:focus-visible {
+            outline: 3px solid #60a5fa;
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 1100px) {
+            .ems-sidebar {
+                flex-basis: 215px;
+                width: 215px;
+            }
+
+            .ems-content {
+                padding: 22px 20px;
+            }
+
+            .ems-summary {
+                gap: 12px;
+            }
+
+            .ems-feature-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 16px;
+            }
+
+            .ems-feature,
+            .ems-summary-card {
+                padding: 17px;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .ems-main {
+                flex-direction: column;
+            }
+
+            .ems-sidebar {
+                flex: 0 0 auto;
+                width: 100%;
+                min-height: auto;
+            }
+
+            .ems-content {
+                width: 100%;
+                padding: 18px 14px;
+            }
+
+            .ems-summary,
+            .ems-feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .ems-page-title {
+                align-items: flex-start;
+            }
+
+            .ems-topbar {
+                padding: 12px 14px;
+            }
+
+            .ems-quick-search {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .ems-quick-search button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body class="ems-layout">
+
+    <!-- HEADER -->
+    <header class="ems-topbar ems-centered-header">
+
+        <div class="ems-header-brand">
+            <div class="ems-logo">EMS</div>
+
+            <h1>Employee Management System</h1>
+
+            <p>Smart • Simple • Efficient</p>
+        </div>
+
+        <a class="ems-logout"
+           href="{{ url_for('logout') }}">
+            Logout ↗
+        </a>
+
+    </header>
+
+    <div class="ems-main">
+
+        <!-- SIDEBAR -->
+        <aside class="ems-sidebar">
+
+            <p class="ems-menu-label">MAIN MENU</p>
+
+            <a class="ems-nav active"
+               href="{{ url_for('dashboard') }}">
+                <span>▦</span> Dashboard
+            </a>
+
+            <p class="ems-menu-label">EMPLOYEE SERVICES</p>
+
+            <a class="ems-nav"
+               href="{{ url_for('add_employee') }}">
+                <span>＋</span> Add Employee
+            </a>
+
+            <a class="ems-nav"
+               href="{{ url_for('view_employees') }}">
+                <span>▤</span> View Employees
+            </a>
+
+            <a class="ems-nav"
+               href="{{ url_for('view_employees') }}">
+                <span>✎</span> Update Employee
+            </a>
+
+            <a class="ems-nav"
+               href="{{ url_for('view_employees') }}">
+                <span>⌫</span> Delete Employee
+            </a>
+
+            <a class="ems-nav"
+               href="{{ url_for('search_employee') }}">
+                <span>⌕</span> Search Employee
+            </a>
+
+            <a class="ems-nav"
+               href="{{ url_for('view_employees') }}">
+                <span>♙</span> View Employee Details
+            </a>
+
+            <div class="ems-sidebar-bottom">
+
+                <p>Logged in as</p>
+
+                <strong>Administrator</strong>
+
+                <a class="ems-nav ems-logout-side"
+                   href="{{ url_for('logout') }}">
+                    <span>⇥</span> Logout
+                </a>
+
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="ems-content">
+
+            <!-- PAGE HEADING -->
+            <div class="ems-page-title">
+
+                <div>
+                    <p class="ems-eyebrow">
+                        ADMIN CONTROL PANEL
+                    </p>
+
+                    <h2>Dashboard Overview</h2>
+
+                    <p>
+                        Welcome, Admin! Manage your employees in one place.
+                    </p>
+
+                    <p class="ems-live-time">
+                        <span id="currentDate">Loading date...</span>
+                        |
+                        <span id="currentTime">Loading time...</span>
+                    </p>
+                </div>
+
+                <div class="ems-date-icon">EMS</div>
+
+            </div>
+
+            <!-- QUICK SEARCH -->
+            <form class="ems-quick-search"
+                  method="POST"
+                  action="{{ url_for('search_employee') }}">
+
+                <input type="text"
+                       name="search_query"
+                       placeholder="Quick search by employee ID, name, department, phone or email..."
+                       aria-label="Search employees"
+                       required>
+
+                <button type="submit">
+                    Search Employee ⌕
+                </button>
+
+            </form>
+
+            <!-- SUMMARY CARDS: TOTAL EMPLOYEES ONLY -->
+            <section class="ems-summary">
+
+                <a class="ems-summary-card"
+                   href="{{ url_for('view_employees') }}">
+
+                    <div class="ems-card-icon blue-icon">♙</div>
+
+                    <p>Total Employees</p>
+
+                    <h3>{{ total_employees }}</h3>
+
+                    <span>Registered employee records →</span>
+
+                </a>
+
+            </section>
+
+            <!-- EMPLOYEE MANAGEMENT -->
+            <div class="ems-section-heading">
+
+                <div>
+                    <h2>Employee Management</h2>
+
+                    <p>Choose a service to continue.</p>
+                </div>
+
+            </div>
+
+            <section class="ems-feature-grid">
+
+                <!-- Add Employee -->
+                <a class="ems-feature"
+                   href="{{ url_for('add_employee') }}">
+
+                    <div class="ems-feature-icon blue-icon">＋</div>
+
+                    <h3>Add Employee</h3>
+
+                    <p>
+                        Register a new employee and save their information.
+                    </p>
+
+                    <span class="ems-feature-link">Open form →</span>
+
+                </a>
+
+                <!-- View Employees -->
+                <a class="ems-feature"
+                   href="{{ url_for('view_employees') }}">
+
+                    <div class="ems-feature-icon green-icon">▤</div>
+
+                    <h3>View Employees</h3>
+
+                    <p>
+                        View all registered employee records in a table.
+                    </p>
+
+                    <span class="ems-feature-link">View records →</span>
+
+                </a>
+
+                <!-- Search Employee -->
+                <a class="ems-feature"
+                   href="{{ url_for('search_employee') }}">
+
+                    <div class="ems-feature-icon purple-icon">⌕</div>
+
+                    <h3>Search Employee</h3>
+
+                    <p>
+                        Search employees using ID, name, department,
+                        phone or email.
+                    </p>
+
+                    <span class="ems-feature-link">Search employees →</span>
+
+                </a>
+
+                <!-- Update Employee -->
+                <a class="ems-feature"
+                   href="{{ url_for('view_employees') }}">
+
+                    <div class="ems-feature-icon orange-icon">✎</div>
+
+                    <h3>Update Employee</h3>
+
+                    <p>
+                        Select an employee record and update the saved
+                        information.
+                    </p>
+
+                    <span class="ems-feature-link">Open records →</span>
+
+                </a>
+
+                <!-- Delete Employee -->
+                <a class="ems-feature"
+                   href="{{ url_for('view_employees') }}">
+
+                    <div class="ems-feature-icon red-icon">⌫</div>
+
+                    <h3>Delete Employee</h3>
+
+                    <p>
+                        Select an employee and use the Delete button
+                        after confirmation.
+                    </p>
+
+                    <span class="ems-feature-link">Manage records →</span>
+
+                </a>
+
+                <!-- Employee Details -->
+                <a class="ems-feature"
+                   href="{{ url_for('view_employees') }}">
+
+                    <div class="ems-feature-icon teal-icon">♙</div>
+
+                    <h3>Employee Details</h3>
+
+                    <p>
+                        Select an employee to view their ID, department
+                        and contact information.
+                    </p>
+
+                    <span class="ems-feature-link">View details →</span>
+
+                </a>
+
+            </section>
+
+            <!-- RECENT EMPLOYEES -->
+            <section class="ems-recent-card">
+
+                <h2>Recent Employees</h2>
+
+                <p>Recently added employee records.</p>
+
+                <div class="ems-table-wrapper">
+
+                    <table class="ems-recent-table">
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Department</th>
+                                <th>Phone</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% if recent_employees is defined and recent_employees %}
+
+                                {% for employee in recent_employees %}
+
+                                    <tr>
+                                        <td>{{ employee['id'] }}</td>
+
+                                        <td>{{ employee['name'] }}</td>
+
+                                        <td>{{ employee['department'] }}</td>
+
+                                        <td>{{ employee['phone'] }}</td>
+
+                                        <td>
+                                            <a href="{{ url_for('employee_details', employee_id=employee['id']) }}">
+                                                View Details
+                                            </a>
+                                        </td>
+                                    </tr>
+
+                                {% endfor %}
+
+                            {% else %}
+
+                                <tr>
+                                    <td colspan="5" class="ems-empty-message">
+                                        No recent employee records available.
+                                        <a href="{{ url_for('view_employees') }}">
+                                            View all employees
+                                        </a>
+                                    </td>
+                                </tr>
+
+                            {% endif %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+            </section>
+
+            <!-- FOOTER -->
+            <footer class="ems-footer">
+                © 2026 Employee Management System · Admin Portal
+            </footer>
+
+        </main>
+
+    </div>
+
+    <!-- LIVE DATE AND TIME -->
+    <script>
+        function updateDateTime() {
+            const now = new Date();
+
+            const dateOptions = {
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+            };
+
+            document.getElementById("currentDate").textContent =
+                now.toLocaleDateString("en-IN", dateOptions);
+
+            document.getElementById("currentTime").textContent =
+                now.toLocaleTimeString("en-IN", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit"
+                });
+        }
+
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+    </script>
+
+</body>
+</html>

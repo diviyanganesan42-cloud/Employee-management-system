@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EMS | Search Employee</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        /* Additional features only; existing design is preserved */
+
+        .search-extra-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .search-extra-actions button,
+        .search-extra-actions a {
+            display: inline-block;
+            padding: 10px 15px;
+            border-radius: 7px;
+            border: 1px solid #cbd5e1;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .search-extra-actions button {
+            background: #ffffff;
+            color: #334155;
+        }
+
+        .search-extra-actions a {
+            background: #f1f5f9;
+            color: #334155;
+        }
+
+        .search-extra-actions button:hover,
+        .search-extra-actions a:hover {
+            opacity: 0.8;
+        }
+
+        .search-result-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .search-result-count {
+            display: inline-block;
+            padding: 7px 12px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .search-result-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .search-result-actions a,
+        .search-result-actions button {
+            display: inline-block;
+            padding: 7px 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .search-details-btn {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .search-update-btn {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .search-delete-btn {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .search-result-actions form {
+            display: inline;
+            margin: 0;
+        }
+
+        .search-tip {
+            margin-top: 15px;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 8px;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .search-empty-message {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        .search-field {
+            width: 100%;
+        }
+
+        @media (max-width: 600px) {
+            .search-result-info {
+                align-items: flex-start;
+            }
+
+            .search-result-actions a,
+            .search-result-actions button {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body class="ems-layout">
+
+    <!-- Centered Project Header -->
+    <header class="ems-topbar ems-centered-header">
+
+        <div class="ems-header-brand">
+            <div class="ems-logo">EMS</div>
+            <h1>Employee Management System</h1>
+            <p>Smart • Simple • Efficient</p>
+        </div>
+
+        <a href="{{ url_for('logout') }}" class="ems-logout">
+            Logout ↗
+        </a>
+
+    </header>
+
+    <div class="ems-main">
+
+        <!-- Left Menu -->
+        <aside class="ems-sidebar">
+
+            <p class="ems-menu-label">MAIN MENU</p>
+
+            <a class="ems-nav" href="{{ url_for('dashboard') }}">
+                <span>▦</span> Dashboard
+            </a>
+
+            <p class="ems-menu-label">EMPLOYEE SERVICES</p>
+
+            <a class="ems-nav" href="{{ url_for('add_employee') }}">
+                <span>＋</span> Add Employee
+            </a>
+
+            <a class="ems-nav" href="{{ url_for('view_employees') }}">
+                <span>▤</span> View Employees
+            </a>
+
+            <a class="ems-nav" href="{{ url_for('view_employees') }}">
+                <span>✎</span> Update Employee
+            </a>
+
+            <a class="ems-nav" href="{{ url_for('view_employees') }}">
+                <span>⌫</span> Delete Employee
+            </a>
+
+            <a class="ems-nav active"
+               href="{{ url_for('search_employee') }}">
+                <span>⌕</span> Search Employee
+            </a>
+
+            <a class="ems-nav" href="{{ url_for('view_employees') }}">
+                <span>♙</span> View Employee Details
+            </a>
+
+            <div class="ems-sidebar-bottom">
+
+                <p>Logged in as</p>
+                <strong>Administrator</strong>
+
+                <a class="ems-nav ems-logout-side"
+                   href="{{ url_for('logout') }}">
+                    <span>⇥</span> Logout
+                </a>
+
+            </div>
+
+        </aside>
+
+        <!-- Right Content -->
+        <main class="ems-content">
+
+            <div class="ems-page-title">
+
+                <div>
+                    <p class="ems-eyebrow">EMPLOYEE DATABASE</p>
+                    <h2>Search Employee</h2>
+                    <p>Find employee records by ID, name, department, phone or email.</p>
+                </div>
+
+                <div class="ems-date-icon">⌕</div>
+
+            </div>
+
+            <!-- Search Form -->
+            <section class="employee-form-card">
+
+                <div class="ems-card-icon blue-icon">⌕</div>
+
+                <h2>Find Employee Records</h2>
+
+                <p class="login-subtitle">
+                    Enter an employee ID, name, department, phone number or email.
+                </p>
+
+                <form method="POST"
+                      action="{{ url_for('search_employee') }}"
+                      id="searchForm">
+
+                    <label for="search_query">
+                        Employee ID / Name / Department / Phone / Email
+                    </label>
+
+                    <input
+                        class="search-field"
+                        type="search"
+                        id="search_query"
+                        name="search_query"
+                        value="{{ search_query or '' }}"
+                        placeholder="Example: 1, Diviyan, CSE or 9876543210"
+                        autocomplete="off"
+                        required
+                    >
+
+                    <button type="submit" id="searchButton">
+                        Search Employee →
+                    </button>
+
+                </form>
+
+                <div class="search-extra-actions">
+
+                    <button type="button" id="clearSearchButton">
+                        Clear Search ✕
+                    </button>
+
+                    <a href="{{ url_for('view_employees') }}">
+                        View All Employees
+                    </a>
+
+                </div>
+
+                <div class="search-tip">
+                    <strong>Search tip:</strong>
+                    You can enter an employee ID, part of a name,
+                    department name, phone number or email address.
+                </div>
+
+            </section>
+
+            <!-- Search Results -->
+            {% if searched %}
+
+            <section class="employee-table-card">
+
+                <div class="ems-section-heading">
+                    <h2>Search Results</h2>
+                </div>
+
+                <div class="search-result-info">
+
+                    <p>
+                        Search keyword:
+                        <strong>{{ search_query }}</strong>
+                    </p>
+
+                    <span class="search-result-count">
+                        Matching records: {{ employees|length }}
+                    </span>
+
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table class="employee-table">
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Employee Name</th>
+                                <th>Department</th>
+                                <th>Phone Number</th>
+                                <th>Email Address</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for employee in employees %}
+
+                            <tr>
+
+                                <td>{{ employee['id'] }}</td>
+
+                                <td>{{ employee['name'] }}</td>
+
+                                <td>{{ employee['department'] }}</td>
+
+                                <td>{{ employee['phone'] }}</td>
+
+                                <td>{{ employee['email'] or '-' }}</td>
+
+                                <td>
+                                    <div class="search-result-actions">
+
+                                        <a
+                                            class="search-details-btn"
+                                            href="{{ url_for('employee_details', employee_id=employee['id']) }}">
+                                            Details
+                                        </a>
+
+                                        <a
+                                            class="search-update-btn"
+                                            href="{{ url_for('update_employee', employee_id=employee['id']) }}">
+                                            Update
+                                        </a>
+
+                                        <form
+                                            method="POST"
+                                            action="{{ url_for('delete_employee', employee_id=employee['id']) }}"
+                                            onsubmit="return confirm('Are you sure you want to delete this employee? This action cannot be undone.');">
+
+                                            <button
+                                                type="submit"
+                                                class="search-delete-btn">
+                                                Delete
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+                                <td colspan="6" class="search-empty-message">
+                                    <strong>No matching employee found.</strong>
+                                    <br>
+                                    Check your search keyword and try again.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            {% endif %}
+
+            <!-- Footer -->
+            <footer class="ems-footer">
+                © 2026 Employee Management System · Admin Portal
+            </footer>
+
+        </main>
+
+    </div>
+
+    <!-- Search Page JavaScript -->
+    <script>
+        const searchForm = document.getElementById("searchForm");
+        const searchInput = document.getElementById("search_query");
+        const clearSearchButton = document.getElementById("clearSearchButton");
+        const searchButton = document.getElementById("searchButton");
+
+        // Focus on search field when the page opens
+        window.addEventListener("DOMContentLoaded", function () {
+            searchInput.focus();
+        });
+
+        // Clear the search and return to the search page
+        clearSearchButton.addEventListener("click", function () {
+            window.location.href = "{{ url_for('search_employee') }}";
+        });
+
+        // Prevent accidental repeated submissions
+        searchForm.addEventListener("submit", function (event) {
+            if (!searchForm.checkValidity()) {
+                return;
+            }
+
+            if (searchForm.dataset.submitting === "true") {
+                event.preventDefault();
+                return;
+            }
+
+            searchForm.dataset.submitting = "true";
+            searchButton.disabled = true;
+            searchButton.textContent = "Searching...";
+        });
+    </script>
+
+</body>
+</html>

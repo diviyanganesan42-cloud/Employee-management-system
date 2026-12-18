@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Employee Management System | Login</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <header class="page-header">
+        <div class="logo">EMS</div>
+        <h1>Employee Management System</h1>
+        <p>Smart • Simple • Efficient</p>
+    </header>
+
+    <main class="login-layout">
+
+        <!-- Left Side: Employee Image -->
+        <section class="welcome-panel">
+            <div class="welcome-content">
+                <span class="welcome-tag">WELCOME TO EMS</span>
+
+                <h2>Manage Your Team.<br>Grow Your Business.</h2>
+
+                <p>
+                    A simple and efficient way to manage employee
+                    information, records and daily operations.
+                </p>
+
+                <div class="feature-list">
+                    <p>✓ &nbsp; Employee Records Management</p>
+                    <p>✓ &nbsp; Quick Search and Updates</p>
+                    <p>✓ &nbsp; Organized Employee Details</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Side: Login Form -->
+        <section class="form-panel">
+
+            <div class="login-card">
+                <div class="login-icon">👤</div>
+
+                <h2>Admin Login</h2>
+                <p class="login-subtitle">
+                    Sign in to access your dashboard
+                </p>
+
+                <form method="POST" action="{{ url_for('login') }}">
+
+                    <label for="username">Username</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Enter your username"
+                        autocomplete="username"
+                        required
+                    >
+
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    {% if error %}
+                    <p class="error-message">{{ error }}</p>
+                    {% endif %}
+
+                    <button type="submit">Sign In <span>→</span></button>
+
+                </form>
+
+                <p class="secure-note">
+                    🔒 &nbsp; Authorized administrators only
+                </p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        © 2026 Employee Management System
+    </footer>
+
+</body>
+</html>

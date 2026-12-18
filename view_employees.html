@@ -1,0 +1,617 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EMS | View Employees</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body.ems-layout {
+            width: 100%;
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .ems-main {
+            display: flex;
+            align-items: stretch;
+            width: 100%;
+            min-height: calc(100vh - 90px);
+        }
+
+        .ems-sidebar {
+            flex: 0 0 245px;
+            width: 245px;
+            min-width: 0;
+        }
+
+        .ems-content {
+            flex: 1;
+            width: 0;
+            min-width: 0;
+            padding: 26px 28px;
+        }
+
+        .ems-nav {
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .ems-sidebar-bottom {
+            margin-top: auto;
+        }
+
+        .ems-page-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .ems-summary {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .ems-summary-card {
+            display: block;
+            min-width: 0;
+            padding: 20px;
+            text-decoration: none;
+            color: inherit;
+            border-radius: 14px;
+            transition: transform 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .ems-summary-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+        }
+
+        .employee-table-card {
+            width: 100%;
+            min-width: 0;
+            padding: 22px;
+            overflow: hidden;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+        }
+
+        .ems-section-heading {
+            margin-bottom: 18px;
+        }
+
+        .ems-section-heading h2 {
+            margin: 0 0 7px;
+            color: #0f172a;
+        }
+
+        .ems-section-heading p {
+            margin: 0;
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .record-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .record-search {
+            display: flex;
+            flex: 1;
+            min-width: 0;
+            max-width: 530px;
+            gap: 9px;
+        }
+
+        .record-search input {
+            flex: 1;
+            min-width: 0;
+            width: 100%;
+            padding: 11px 13px;
+            color: #0f172a;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .record-search input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 9px 12px;
+            border: none;
+            border-radius: 7px;
+            text-decoration: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: transform 0.2s ease,
+                        opacity 0.2s ease;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-1px);
+            opacity: 0.85;
+        }
+
+        .search-btn {
+            color: #ffffff;
+            background: #2563eb;
+        }
+
+        .update-btn {
+            color: #1d4ed8;
+            background: #dbeafe;
+        }
+
+        .delete-btn {
+            color: #b91c1c;
+            background: #fee2e2;
+        }
+
+        .details-btn {
+            color: #0f766e;
+            background: #ccfbf1;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+        }
+
+        .employee-table {
+            width: 100%;
+            min-width: 900px;
+            border-collapse: collapse;
+            background: #ffffff;
+        }
+
+        .employee-table th,
+        .employee-table td {
+            padding: 14px 12px;
+            text-align: left;
+            vertical-align: middle;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .employee-table th {
+            color: #475569;
+            background: #f8fafc;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.35px;
+            white-space: nowrap;
+        }
+
+        .employee-table td {
+            color: #334155;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .employee-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .employee-table tbody tr:hover {
+            background: #f8fbff;
+        }
+
+        .employee-id {
+            color: #2563eb !important;
+            font-weight: 700;
+        }
+
+        .employee-name {
+            color: #0f172a !important;
+            font-weight: 600;
+        }
+
+        .employee-actions {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .delete-form {
+            display: inline-flex;
+            margin: 0;
+        }
+
+        .empty-records {
+            padding: 38px 20px !important;
+            text-align: center !important;
+            color: #475569 !important;
+            font-size: 15px !important;
+        }
+
+        .empty-icon {
+            display: block;
+            margin-bottom: 10px;
+            color: #94a3b8;
+            font-size: 30px;
+        }
+
+        .empty-records span {
+            display: inline-block;
+            margin-top: 8px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .ems-footer {
+            margin-top: 26px;
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        input:focus-visible {
+            outline: 3px solid #60a5fa;
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 1100px) {
+            .ems-sidebar {
+                flex-basis: 215px;
+                width: 215px;
+            }
+
+            .ems-content {
+                padding: 22px 18px;
+            }
+
+            .ems-summary-card {
+                padding: 15px;
+            }
+
+            .employee-table-card {
+                padding: 16px;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .ems-main {
+                flex-direction: column;
+            }
+
+            .ems-sidebar {
+                flex: 0 0 auto;
+                width: 100%;
+                min-height: auto;
+            }
+
+            .ems-content {
+                width: 100%;
+                padding: 18px 12px;
+            }
+
+            .employee-table-card {
+                padding: 13px;
+            }
+
+            .record-toolbar {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .record-search {
+                max-width: none;
+                width: 100%;
+            }
+
+            .ems-page-title {
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .record-search {
+                flex-direction: column;
+            }
+
+            .record-search .search-btn {
+                min-height: 40px;
+            }
+
+            .ems-page-title h2 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body class="ems-layout">
+
+    <!-- HEADER -->
+    <header class="ems-topbar ems-centered-header">
+
+        <div class="ems-header-brand">
+            <div class="ems-logo">EMS</div>
+            <h1>Employee Management System</h1>
+            <p>Smart • Simple • Efficient</p>
+        </div>
+
+        <a href="{{ url_for('logout') }}" class="ems-logout">
+            Logout ↗
+        </a>
+
+    </header>
+
+    <div class="ems-main">
+
+        <!-- SIDEBAR: MAIN MENU UNCHANGED -->
+        <aside class="ems-sidebar">
+
+            <p class="ems-menu-label">MAIN MENU</p>
+
+            <a class="ems-nav"
+               href="{{ url_for('dashboard') }}">
+                <span>▦</span> Dashboard
+            </a>
+
+            <p class="ems-menu-label">EMPLOYEE SERVICES</p>
+
+            <a class="ems-nav active"
+               href="{{ url_for('view_employees') }}">
+                <span>▤</span> View Employees
+            </a>
+
+            <a class="ems-nav"
+               href="{{ url_for('view_employees') }}">
+                <span>✎</span> Update Employee
+            </a>
+
+            <a class="ems-nav"
+               href="{{ url_for('view_employees') }}">
+                <span>⌫</span> Delete Employee
+            </a>
+
+            <a class="ems-nav"
+               href="{{ url_for('search_employee') }}">
+                <span>⌕</span> Search Employee
+            </a>
+
+            <a class="ems-nav"
+               href="{{ url_for('view_employees') }}">
+                <span>♙</span> View Employee Details
+            </a>
+
+            <div class="ems-sidebar-bottom">
+                <p>Logged in as</p>
+                <strong>Administrator</strong>
+
+                <a class="ems-nav ems-logout-side"
+                   href="{{ url_for('logout') }}">
+                    <span>⇥</span> Logout
+                </a>
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="ems-content">
+
+            <!-- PAGE HEADING -->
+            <div class="ems-page-title">
+                <div>
+                    <p class="ems-eyebrow">EMPLOYEE DATABASE</p>
+                    <h2>View Employees</h2>
+                    <p>View and manage registered employee records.</p>
+                </div>
+
+                <div class="ems-date-icon">▤</div>
+            </div>
+
+            <!-- SUMMARY: TOTAL EMPLOYEES ONLY -->
+            <section class="ems-summary">
+
+                <div class="ems-summary-card">
+                    <div class="ems-card-icon blue-icon">♙</div>
+                    <p>Total Employees</p>
+                    <h3>{{ employees|length }}</h3>
+                    <span>Registered employee records</span>
+                </div>
+
+            </section>
+
+            <!-- EMPLOYEE RECORDS -->
+            <section class="employee-table-card">
+
+                <div class="ems-section-heading">
+                    <h2>Employee Records</h2>
+                    <p>
+                        View details, search, update and delete employee information.
+                    </p>
+                </div>
+
+                <!-- SEARCH ONLY: ADD BUTTON REMOVED -->
+                <div class="record-toolbar">
+
+                    <form class="record-search"
+                          method="POST"
+                          action="{{ url_for('search_employee') }}">
+
+                        <input
+                            type="text"
+                            name="search_query"
+                            placeholder="Search ID, name or phone"
+                            aria-label="Search employees"
+                            required
+                        >
+
+                        <button type="submit"
+                                class="action-btn search-btn">
+                            Search
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <!-- EMPLOYEE TABLE -->
+                <div class="table-wrapper">
+
+                    <table class="employee-table">
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Employee Name</th>
+                                <th>Department</th>
+                                <th>Phone Number</th>
+                                <th>Email Address</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for employee in employees %}
+
+                            <tr>
+                                <td class="employee-id">
+                                    #{{ employee['id'] }}
+                                </td>
+
+                                <td class="employee-name">
+                                    {{ employee['name'] }}
+                                </td>
+
+                                <td>
+                                    {{ employee['department'] }}
+                                </td>
+
+                                <td>
+                                    {{ employee['phone'] }}
+                                </td>
+
+                                <td>
+                                    {{ employee['email'] or '-' }}
+                                </td>
+
+                                <td>
+                                    <div class="employee-actions">
+
+                                        <!-- VIEW DETAILS -->
+                                        <a
+                                            class="action-btn details-btn"
+                                            href="{{ url_for(
+                                                'employee_details',
+                                                employee_id=employee['id']
+                                            ) }}"
+                                        >
+                                            ♙ Details
+                                        </a>
+
+                                        <!-- UPDATE EMPLOYEE -->
+                                        <a
+                                            class="action-btn update-btn"
+                                            href="{{ url_for(
+                                                'update_employee',
+                                                employee_id=employee['id']
+                                            ) }}"
+                                        >
+                                            ✎ Update
+                                        </a>
+
+                                        <!-- DELETE EMPLOYEE -->
+                                        <form
+                                            class="delete-form"
+                                            method="POST"
+                                            action="{{ url_for(
+                                                'delete_employee',
+                                                employee_id=employee['id']
+                                            ) }}"
+                                            onsubmit="return confirm(
+                                                'Are you sure you want to delete this employee? This action cannot be undone.'
+                                            );"
+                                        >
+
+                                            <button
+                                                type="submit"
+                                                class="action-btn delete-btn"
+                                            >
+                                                ⌫ Delete
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+                                <td colspan="6" class="empty-records">
+                                    <span class="empty-icon">♙</span>
+
+                                    No employee records found.
+
+                                    <br>
+
+                                    <span>
+                                        Employee records will appear here when available.
+                                    </span>
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- FOOTER -->
+            <footer class="ems-footer">
+                © 2026 Employee Management System · Admin Portal
+            </footer>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

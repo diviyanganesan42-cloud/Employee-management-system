@@ -1,0 +1,297 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EMS | Add Employee</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="ems-layout">
+
+    <!-- Top Header -->
+    <header class="ems-topbar ems-centered-header">
+
+        <div class="ems-header-brand">
+            <div class="ems-logo">EMS</div>
+            <h1>Employee Management System</h1>
+            <p>Smart • Simple • Efficient</p>
+        </div>
+
+        <a href="{{ url_for('logout') }}" class="ems-logout">
+            Logout ↗
+        </a>
+
+    </header>
+
+    <div class="ems-main">
+
+        <!-- Left Sidebar -->
+        <aside class="ems-sidebar">
+
+            <p class="ems-menu-label">MAIN MENU</p>
+
+            <a class="ems-nav"
+               href="{{ url_for('dashboard') }}">
+                <span>▦</span> Dashboard
+            </a>
+
+            <p class="ems-menu-label">EMPLOYEE SERVICES</p>
+
+            <a class="ems-nav active"
+               href="{{ url_for('add_employee') }}">
+                <span>＋</span> Add Employee
+            </a>
+
+            <a class="ems-nav"
+               href="{{ url_for('view_employees') }}">
+                <span>▤</span> View Employees
+            </a>
+
+            <a class="ems-nav"
+               href="{{ url_for('view_employees') }}">
+                <span>✎</span> Update Employee
+            </a>
+
+            <a class="ems-nav"
+               href="{{ url_for('view_employees') }}">
+                <span>⌫</span> Delete Employee
+            </a>
+
+            <a class="ems-nav"
+               href="{{ url_for('search_employee') }}">
+                <span>⌕</span> Search Employee
+            </a>
+
+            <a class="ems-nav"
+               href="{{ url_for('view_employees') }}">
+                <span>♙</span> View Employee Details
+            </a>
+
+            <div class="ems-sidebar-bottom">
+
+                <p>Logged in as</p>
+                <strong>Administrator</strong>
+
+                <a class="ems-nav ems-logout-side"
+                   href="{{ url_for('logout') }}">
+                    <span>⇥</span> Logout
+                </a>
+
+            </div>
+
+        </aside>
+
+        <!-- Right Content -->
+        <main class="ems-content">
+
+            <div class="ems-page-title">
+
+                <div>
+                    <p class="ems-eyebrow">EMPLOYEE SERVICES</p>
+                    <h2>Add New Employee</h2>
+                    <p>Enter the employee information below.</p>
+                </div>
+
+                <div class="ems-date-icon">＋</div>
+
+            </div>
+
+            <!-- Employee Form -->
+            <section class="employee-form-card">
+
+                <div class="ems-card-icon blue-icon">♙</div>
+
+                <h2>Add Employee Details</h2>
+
+                <p class="login-subtitle">
+                    Fill in the details to register a new employee.
+                </p>
+
+                <!-- Error Message -->
+                {% if error %}
+                    <p class="error-message">{{ error }}</p>
+                {% endif %}
+
+                <!-- Success Message, if provided by Flask -->
+                {% if success %}
+                    <p class="success-message">{{ success }}</p>
+                {% endif %}
+
+                <form method="POST"
+                      action="{{ url_for('add_employee') }}"
+                      id="employeeForm">
+
+                    <!-- Employee Name -->
+                    <label for="name">Employee Name *</label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Enter employee name"
+                        autocomplete="name"
+                        maxlength="100"
+                        required
+                    >
+
+                    <small id="nameCount">0 / 100 characters</small>
+
+                    <!-- Department -->
+                    <label for="department">Department *</label>
+
+                    <input
+                        type="text"
+                        id="department"
+                        name="department"
+                        placeholder="Enter department"
+                        maxlength="50"
+                        required
+                    >
+
+                    <small id="departmentCount">0 / 50 characters</small>
+
+                    <!-- Phone Number -->
+                    <label for="phone">Phone Number *</label>
+
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        placeholder="Enter 10-digit phone number"
+                        pattern="[0-9]{10}"
+                        maxlength="10"
+                        minlength="10"
+                        inputmode="numeric"
+                        title="Enter exactly 10 digits"
+                        autocomplete="tel"
+                        required
+                    >
+
+                    <!-- Email -->
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter email address"
+                        autocomplete="email"
+                        maxlength="150"
+                    >
+
+                    <!-- Save Button -->
+                    <button type="submit" id="saveButton">
+                        Save Employee →
+                    </button>
+
+                    <!-- Clear Button -->
+                    <button type="reset" id="resetButton">
+                        Clear Form
+                    </button>
+
+                </form>
+
+                <!-- Back to Dashboard -->
+                <a class="table-add-btn"
+                   href="{{ url_for('dashboard') }}">
+                    ← Back to Dashboard
+                </a>
+
+            </section>
+
+            <!-- Footer -->
+            <footer class="ems-footer">
+                © 2026 Employee Management System · Admin Portal
+            </footer>
+
+        </main>
+
+    </div>
+
+    <!-- Additional Features -->
+    <script>
+        const employeeForm = document.getElementById("employeeForm");
+
+        const nameInput = document.getElementById("name");
+        const departmentInput = document.getElementById("department");
+        const phoneInput = document.getElementById("phone");
+
+        const saveButton = document.getElementById("saveButton");
+        const resetButton = document.getElementById("resetButton");
+
+        // Update character count
+        function updateCounter(input, counterId, maxLength) {
+            document.getElementById(counterId).textContent =
+                input.value.length + " / " + maxLength + " characters";
+        }
+
+        // Employee name character count
+        nameInput.addEventListener("input", function () {
+            updateCounter(nameInput, "nameCount", 100);
+        });
+
+        // Department character count
+        departmentInput.addEventListener("input", function () {
+            updateCounter(departmentInput, "departmentCount", 50);
+        });
+
+        // Allow only digits in phone number
+        phoneInput.addEventListener("input", function () {
+            phoneInput.value = phoneInput.value
+                .replace(/[^0-9]/g, "")
+                .slice(0, 10);
+        });
+
+        // Capitalize employee name when leaving the field
+        nameInput.addEventListener("blur", function () {
+            nameInput.value = nameInput.value
+                .trim()
+                .toLowerCase()
+                .replace(/\b\p{L}/gu, function (letter) {
+                    return letter.toUpperCase();
+                });
+        });
+
+        // Confirm before clearing the form
+        resetButton.addEventListener("click", function (event) {
+            if (!confirm(
+                "Are you sure you want to clear all entered details?"
+            )) {
+                event.preventDefault();
+            }
+        });
+
+        // Update character counts after reset
+        employeeForm.addEventListener("reset", function () {
+            setTimeout(function () {
+                updateCounter(nameInput, "nameCount", 100);
+                updateCounter(departmentInput, "departmentCount", 50);
+            }, 0);
+        });
+
+        // Prevent accidental double submission
+        employeeForm.addEventListener("submit", function (event) {
+
+            if (!employeeForm.checkValidity()) {
+                return;
+            }
+
+            if (employeeForm.dataset.submitting === "true") {
+                event.preventDefault();
+                return;
+            }
+
+            employeeForm.dataset.submitting = "true";
+
+            saveButton.disabled = true;
+            saveButton.textContent = "Saving Employee...";
+        });
+    </script>
+
+</body>
+</html>

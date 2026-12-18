@@ -1,0 +1,396 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Update Employee | EMS</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        /* Additional features without changing the existing design */
+
+        .update-help {
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 5px;
+            margin-bottom: 10px;
+        }
+
+        .update-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .update-actions button,
+        .update-actions a {
+            display: inline-block;
+            padding: 11px 16px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .reset-changes-btn {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+
+        .cancel-update-btn {
+            color: #2563eb;
+        }
+
+        .update-error {
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+
+        .update-success {
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            background: #f0fdf4;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .readonly-field {
+            background: #f1f5f9 !important;
+            color: #64748b !important;
+            cursor: not-allowed;
+        }
+
+        .update-status {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .update-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .update-actions button,
+            .update-actions a {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body class="ems-layout">
+
+    <!-- Header -->
+    <header class="ems-topbar ems-centered-header">
+
+        <div class="ems-header-brand">
+            <div class="ems-logo">EMS</div>
+            <h1>Employee Management System</h1>
+            <p>Smart • Simple • Efficient</p>
+        </div>
+
+        <a class="ems-logout" href="{{ url_for('logout') }}">
+            Logout ↗
+        </a>
+
+    </header>
+
+    <div class="ems-main">
+
+        <!-- Sidebar -->
+        <aside class="ems-sidebar">
+
+            <p class="ems-menu-label">MAIN MENU</p>
+
+            <a class="ems-nav" href="{{ url_for('dashboard') }}">
+                ▦ Dashboard
+            </a>
+
+            <p class="ems-menu-label">EMPLOYEE SERVICES</p>
+
+            <a class="ems-nav" href="{{ url_for('add_employee') }}">
+                ＋ Add Employee
+            </a>
+
+            <a class="ems-nav active" href="{{ url_for('view_employees') }}">
+                ▤ View / Update Employees
+            </a>
+
+            <a class="ems-nav" href="{{ url_for('search_employee') }}">
+                ⌕ Search Employee
+            </a>
+
+            <a class="ems-nav" href="{{ url_for('logout') }}">
+                ⇥ Logout
+            </a>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="ems-content">
+
+            <div class="ems-page-title">
+                <div>
+                    <p class="ems-eyebrow">EMPLOYEE SERVICES</p>
+                    <h2>Update Employee</h2>
+                    <p>Edit the employee information below.</p>
+                </div>
+            </div>
+
+            <!-- Update Form -->
+            <section class="employee-form-card">
+
+                <div class="ems-card-icon blue-icon">✎</div>
+
+                <h2>Update Employee Details</h2>
+
+                <p class="login-subtitle">
+                    Edit the required fields and save your changes.
+                </p>
+
+                {% if error %}
+                    <p class="update-error">{{ error }}</p>
+                {% endif %}
+
+                {% if success %}
+                    <p class="update-success">{{ success }}</p>
+                {% endif %}
+
+                <form
+                    method="POST"
+                    action="{{ url_for('update_employee', employee_id=employee['id']) }}"
+                    id="updateEmployeeForm">
+
+                    <!-- Employee ID -->
+                    <label for="employee_id">Employee ID</label>
+
+                    <input
+                        type="text"
+                        id="employee_id"
+                        value="{{ employee['id'] }}"
+                        class="readonly-field"
+                        readonly
+                    >
+
+                    <p class="update-help">
+                        Employee ID cannot be changed.
+                    </p>
+
+                    <!-- Employee Name -->
+                    <label for="name">Employee Name *</label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        value="{{ employee['name'] }}"
+                        maxlength="100"
+                        autocomplete="name"
+                        required
+                    >
+
+                    <small id="nameCount">
+                        {{ employee['name']|length }} / 100 characters
+                    </small>
+
+                    <!-- Department -->
+                    <label for="department">Department *</label>
+
+                    <input
+                        type="text"
+                        id="department"
+                        name="department"
+                        value="{{ employee['department'] }}"
+                        maxlength="50"
+                        required
+                    >
+
+                    <small id="departmentCount">
+                        {{ employee['department']|length }} / 50 characters
+                    </small>
+
+                    <!-- Phone -->
+                    <label for="phone">Phone Number *</label>
+
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        value="{{ employee['phone'] }}"
+                        pattern="[0-9]{10}"
+                        maxlength="10"
+                        minlength="10"
+                        inputmode="numeric"
+                        autocomplete="tel"
+                        title="Enter exactly 10 digits"
+                        required
+                    >
+
+                    <p class="update-help">
+                        Enter a 10-digit phone number without spaces.
+                    </p>
+
+                    <!-- Email -->
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        value="{{ employee['email'] or '' }}"
+                        maxlength="150"
+                        autocomplete="email"
+                    >
+
+                    <!-- Buttons -->
+                    <div class="update-actions">
+
+                        <button type="submit" id="updateButton">
+                            Update Employee ✓
+                        </button>
+
+                        <button
+                            type="button"
+                            class="reset-changes-btn"
+                            id="resetChangesButton">
+                            Reset Changes ↺
+                        </button>
+
+                        <a
+                            class="cancel-update-btn"
+                            href="{{ url_for('view_employees') }}">
+                            Cancel
+                        </a>
+
+                    </div>
+
+                    <p class="update-status" id="updateStatus">
+                        Make sure the information is correct before saving.
+                    </p>
+
+                </form>
+
+            </section>
+
+            <footer class="ems-footer">
+                © 2026 Employee Management System · Admin Portal
+            </footer>
+
+        </main>
+
+    </div>
+
+    <!-- Additional JavaScript Features -->
+    <script>
+        const updateForm = document.getElementById("updateEmployeeForm");
+
+        const nameField = document.getElementById("name");
+        const departmentField = document.getElementById("department");
+        const phoneField = document.getElementById("phone");
+
+        const updateButton = document.getElementById("updateButton");
+        const resetChangesButton =
+            document.getElementById("resetChangesButton");
+
+        const updateStatus = document.getElementById("updateStatus");
+
+        // Save original values to support Reset Changes
+        const originalValues = {
+            name: nameField.value,
+            department: departmentField.value,
+            phone: phoneField.value,
+            email: document.getElementById("email").value
+        };
+
+        // Update character counts
+        function updateCounter(field, counterId, maxLength) {
+            document.getElementById(counterId).textContent =
+                field.value.length + " / " + maxLength + " characters";
+        }
+
+        nameField.addEventListener("input", function () {
+            updateCounter(nameField, "nameCount", 100);
+        });
+
+        departmentField.addEventListener("input", function () {
+            updateCounter(departmentField, "departmentCount", 50);
+        });
+
+        // Allow digits only in phone number
+        phoneField.addEventListener("input", function () {
+            phoneField.value = phoneField.value
+                .replace(/[^0-9]/g, "")
+                .slice(0, 10);
+        });
+
+        // Reset fields to the original database values
+        resetChangesButton.addEventListener("click", function () {
+            const confirmed = confirm(
+                "Discard your changes and restore the original employee details?"
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            nameField.value = originalValues.name;
+            departmentField.value = originalValues.department;
+            phoneField.value = originalValues.phone;
+            document.getElementById("email").value = originalValues.email;
+
+            updateCounter(nameField, "nameCount", 100);
+            updateCounter(departmentField, "departmentCount", 50);
+
+            updateStatus.textContent =
+                "Original employee details restored.";
+
+            updateStatus.style.color = "#64748b";
+        });
+
+        // Confirm before updating
+        updateForm.addEventListener("submit", function (event) {
+            if (!updateForm.checkValidity()) {
+                return;
+            }
+
+            if (updateForm.dataset.submitting === "true") {
+                event.preventDefault();
+                return;
+            }
+
+            const confirmed = confirm(
+                "Are you sure you want to update this employee's details?"
+            );
+
+            if (!confirmed) {
+                event.preventDefault();
+                return;
+            }
+
+            updateForm.dataset.submitting = "true";
+
+            updateButton.disabled = true;
+            updateButton.textContent = "Updating...";
+
+            updateStatus.textContent = "Saving employee details...";
+        });
+    </script>
+
+</body>
+</html>
+```
