@@ -1,0 +1,940 @@
+
+/* =========================================
+   EMPLOYEE MANAGEMENT SYSTEM
+   Login Page + Admin Dashboard
+   ========================================= */
+
+/* ===== 1. GLOBAL RESET ===== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f1f5f9;
+    color: #172554;
+    min-height: 100vh;
+    padding: 25px 5%;
+}
+
+a {
+    transition: 0.2s ease;
+}
+
+/* ===== 2. LOGIN PAGE HEADER ===== */
+
+.page-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.logo {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #2563eb;
+    color: #ffffff;
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: 800;
+    box-shadow: 0 5px 15px #2563eb30;
+}
+
+.page-header h1 {
+    font-size: clamp(23px, 3vw, 34px);
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.7px;
+}
+
+.page-header p {
+    color: #64748b;
+    margin-top: 7px;
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+/* ===== 3. LOGIN PAGE LAYOUT ===== */
+
+.login-layout {
+    max-width: 1100px;
+    min-height: 530px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    background: #ffffff;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px #0f172a12;
+}
+
+/* Left image panel */
+
+.welcome-panel {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: 45px;
+    color: #ffffff;
+    background:
+        linear-gradient(
+            180deg,
+            rgba(15, 23, 42, 0.05) 0%,
+            rgba(15, 23, 42, 0.88) 100%
+        ),
+        url("https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=85");
+    background-size: cover;
+    background-position: center;
+}
+
+.welcome-content {
+    position: relative;
+    z-index: 1;
+}
+
+.welcome-tag {
+    display: inline-block;
+    padding: 8px 13px;
+    border: 1px solid #ffffff70;
+    background: #ffffff20;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 20px;
+}
+
+.welcome-content h2 {
+    font-size: clamp(27px, 3vw, 39px);
+    line-height: 1.25;
+    margin-bottom: 17px;
+}
+
+.welcome-content > p {
+    font-size: 14px;
+    line-height: 1.8;
+    color: #e2e8f0;
+    max-width: 390px;
+}
+
+.feature-list {
+    margin-top: 25px;
+}
+
+.feature-list p {
+    margin-top: 12px;
+    font-size: 13px;
+    color: #f8fafc;
+}
+
+/* Right login panel */
+
+.form-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    background: #ffffff;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 350px;
+}
+
+.login-icon {
+    width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eff6ff;
+    border-radius: 17px;
+    font-size: 27px;
+    margin-bottom: 22px;
+}
+
+.login-card h2 {
+    font-size: 29px;
+    color: #0f172a;
+    margin-bottom: 9px;
+}
+
+.login-subtitle {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 30px;
+}
+
+/* Login form */
+
+.login-card label {
+    display: block;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 19px 0 9px;
+}
+
+.login-card input {
+    display: block;
+    width: 100%;
+    padding: 14px 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #f8fafc;
+    font-size: 14px;
+    color: #0f172a;
+    outline: none;
+    transition: 0.2s;
+}
+
+.login-card input:focus {
+    border-color: #3b82f6;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px #3b82f61a;
+}
+
+.login-card button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 27px;
+    padding: 15px;
+    border: none;
+    border-radius: 9px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.login-card button:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px #2563eb30;
+}
+
+.login-card button span {
+    font-size: 20px;
+}
+
+.login-card .error-message {
+    color: #dc2626;
+    background: #fef2f2;
+    padding: 10px;
+    border-radius: 7px;
+    margin-top: 15px;
+    font-size: 13px;
+}
+
+.secure-note {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 11px;
+    margin-top: 25px;
+}
+
+/* Login footer */
+
+body > footer {
+    text-align: center;
+    padding: 20px 0 0;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+/* =========================================
+   4. DASHBOARD PAGE
+   ========================================= */
+
+body.ems-layout {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background: #f1f5f9;
+    color: #1e293b;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.ems-layout * {
+    box-sizing: border-box;
+}
+
+/* Dashboard top header */
+
+.ems-topbar {
+    position: relative;
+    min-height: 145px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px 100px;
+    background: #f1f5f9;
+    border-bottom: none;
+}
+
+.ems-header-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.ems-logo {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: #2563eb;
+    color: #ffffff;
+    border-radius: 13px;
+    font-size: 15px;
+    font-weight: 800;
+    box-shadow: 0 5px 15px #2563eb30;
+    margin-bottom: 8px;
+}
+
+.ems-heading {
+    flex: 1;
+}
+
+.ems-heading h1,
+.ems-header-brand h1 {
+    margin: 0;
+    color: #0f172a;
+    font-size: clamp(22px, 3vw, 29px);
+    font-weight: 800;
+    letter-spacing: -0.6px;
+}
+
+.ems-heading p,
+.ems-header-brand p {
+    margin: 6px 0 0;
+    color: #64748b;
+    font-size: 12px;
+    letter-spacing: 0.7px;
+}
+
+/* Logout button */
+
+.ems-logout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #2563eb;
+    color: #ffffff;
+    text-decoration: none;
+    padding: 11px 18px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.ems-logout:hover {
+    background: #1d4ed8;
+    box-shadow: 0 5px 15px #2563eb30;
+}
+
+.ems-centered-header .ems-logout {
+    position: absolute;
+    right: 5%;
+    top: 25px;
+}
+
+/* Main sidebar and content */
+
+.ems-main {
+    display: flex;
+    align-items: stretch;
+    max-width: 1440px;
+    width: 92%;
+    margin: 0 auto 25px;
+    min-height: calc(100vh - 170px);
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 15px 45px #0f172a0b;
+}
+
+/* Left navigation */
+
+.ems-sidebar {
+    width: 255px;
+    flex-shrink: 0;
+    background: #ffffff;
+    padding: 24px 15px;
+    border-right: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+}
+
+.ems-menu-label {
+    margin: 12px 10px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    color: #94a3b8;
+}
+
+.ems-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 12px;
+    margin: 3px 0;
+    border-radius: 9px;
+    text-decoration: none;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.2s, color 0.2s;
+}
+
+.ems-nav span {
+    width: 23px;
+    flex-shrink: 0;
+    text-align: center;
+    font-size: 19px;
+}
+
+.ems-nav:hover,
+.ems-nav.active {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.ems-sidebar-bottom {
+    margin-top: auto;
+    padding: 20px 10px 0;
+    border-top: 1px solid #e2e8f0;
+}
+
+.ems-sidebar-bottom p {
+    color: #94a3b8;
+    font-size: 12px;
+    margin: 0 0 5px;
+}
+
+.ems-sidebar-bottom strong {
+    font-size: 14px;
+    color: #172554;
+}
+
+.ems-logout-side {
+    margin-top: 15px;
+}
+
+/* Right dashboard content */
+
+.ems-content {
+    flex: 1;
+    min-width: 0;
+    padding: 30px;
+    background: #f8fafc;
+}
+
+.ems-page-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.ems-eyebrow {
+    color: #2563eb;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    font-size: 10px;
+    margin-bottom: 8px;
+}
+
+.ems-page-title h2 {
+    margin: 0 0 8px;
+    font-size: 26px;
+    color: #172554;
+}
+
+.ems-page-title p:last-child {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.ems-date-icon {
+    width: 54px;
+    height: 54px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+/* Summary cards */
+
+.ems-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.ems-summary-card {
+    min-width: 0;
+    display: block;
+    padding: 21px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    text-decoration: none;
+    color: #1e293b;
+    box-shadow: 0 3px 12px #0f172a08;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.ems-summary-card:hover,
+.ems-feature:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px #0f172a12;
+    border-color: #bfdbfe;
+}
+
+.ems-summary-card p {
+    margin: 13px 0 7px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.ems-summary-card h3 {
+    margin: 0 0 8px;
+    color: #172554;
+    font-size: 23px;
+    overflow-wrap: anywhere;
+}
+
+.ems-summary-card > span {
+    font-size: 11px;
+    line-height: 1.6;
+    color: #64748b;
+}
+
+/* Card icon colours */
+
+.ems-card-icon,
+.ems-feature-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.blue-icon {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.green-icon {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.purple-icon {
+    background: #ede9fe;
+    color: #7c3aed;
+}
+
+.orange-icon {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.red-icon {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.teal-icon {
+    background: #ccfbf1;
+    color: #0f766e;
+}
+
+/* Employee management heading */
+
+.ems-section-heading {
+    margin: 30px 0 17px;
+}
+
+.ems-section-heading h2 {
+    margin: 0 0 6px;
+    color: #172554;
+    font-size: 20px;
+}
+
+.ems-section-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* Employee service cards */
+
+.ems-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.ems-feature {
+    min-width: 0;
+    min-height: 195px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    text-decoration: none;
+    color: #1e293b;
+    transition: transform 0.2s, border-color 0.2s,
+                box-shadow 0.2s;
+}
+
+.ems-feature h3 {
+    margin: 15px 0 8px;
+    color: #172554;
+    font-size: 15px;
+}
+
+.ems-feature p {
+    margin: 0 0 17px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.ems-feature-link {
+    margin-top: auto;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.ems-feature:hover .ems-feature-link {
+    color: #1d4ed8;
+}
+
+/* Dashboard footer */
+
+.ems-footer {
+    padding: 28px 0 5px;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+/* =========================================
+   5. EMPLOYEE TABLE COMPONENTS
+   ========================================= */
+
+.ems-content .employee-table-card {
+    background: #ffffff;
+    padding: 24px;
+    margin-top: 22px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 4px 12px #0f172a08;
+}
+
+.ems-content .employee-table-card h2 {
+    margin-top: 0;
+    color: #172554;
+}
+
+.ems-content .table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 20px;
+}
+
+.ems-content .employee-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    background: #ffffff;
+}
+
+.ems-content .employee-table th {
+    background: #eff6ff;
+    color: #1e40af;
+    padding: 13px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.ems-content .employee-table td {
+    padding: 13px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 13px;
+    color: #334155;
+}
+
+.ems-content .employee-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.ems-content .table-add-btn {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 12px 18px;
+    background: #2563eb;
+    color: #ffffff;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.ems-content .table-add-btn:hover {
+    background: #1d4ed8;
+}
+
+/* =========================================
+   6. EMPLOYEE FORM COMPONENTS
+   ========================================= */
+
+.ems-content .employee-form-card {
+    max-width: 650px;
+    width: 100%;
+    margin: 22px auto;
+    background: #ffffff;
+    padding: 30px;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px #0f172a0a;
+}
+
+.ems-content .employee-form-card h2 {
+    margin-top: 0;
+    margin-bottom: 10px;
+    color: #172554;
+}
+
+.ems-content .employee-form-card label {
+    display: block;
+    margin: 18px 0 7px;
+    color: #334155;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.ems-content .employee-form-card input,
+.ems-content .employee-form-card select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #0f172a;
+    font: inherit;
+    outline: none;
+}
+
+.ems-content .employee-form-card input:focus,
+.ems-content .employee-form-card select:focus {
+    border-color: #2563eb;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px #2563eb1a;
+}
+
+.ems-content .employee-form-card button {
+    width: 100%;
+    margin-top: 24px;
+    padding: 14px;
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.ems-content .employee-form-card button:hover {
+    background: #1d4ed8;
+}
+
+/* Shared messages inside dashboard */
+
+.ems-content .error-message {
+    color: #dc2626;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    padding: 10px;
+    border-radius: 7px;
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+.ems-content .success-message {
+    color: #15803d;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    padding: 10px;
+    border-radius: 7px;
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+/* =========================================
+   7. RESPONSIVE DESIGN
+   ========================================= */
+
+/* Tablets and smaller laptops */
+
+@media (max-width: 1050px) {
+    .ems-sidebar {
+        width: 225px;
+    }
+
+    .ems-content {
+        padding: 24px;
+    }
+
+    .ems-summary,
+    .ems-feature-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Mobile login page */
+
+@media (max-width: 760px) {
+    body:not(.ems-layout) {
+        padding: 20px 4%;
+    }
+
+    .login-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome-panel {
+        min-height: 300px;
+        padding: 30px;
+    }
+
+    .welcome-content h2 {
+        font-size: 29px;
+    }
+
+    .form-panel {
+        padding: 35px 25px;
+    }
+}
+
+/* Mobile dashboard */
+
+@media (max-width: 700px) {
+    .ems-topbar {
+        min-height: 155px;
+        padding: 18px 12px 65px;
+    }
+
+    .ems-centered-header .ems-logout {
+        top: auto;
+        right: 15px;
+        bottom: 12px;
+    }
+
+    .ems-centered-header .ems-header-brand h1 {
+        font-size: 21px;
+    }
+
+    .ems-main {
+        width: 94%;
+        flex-direction: column;
+        margin-bottom: 15px;
+    }
+
+    .ems-sidebar {
+        width: 100%;
+        padding: 16px;
+        border-right: none;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .ems-sidebar-bottom {
+        margin-top: 15px;
+    }
+
+    .ems-content {
+        padding: 18px;
+    }
+
+    .ems-page-title h2 {
+        font-size: 22px;
+    }
+
+    .ems-summary,
+    .ems-feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ems-feature {
+        min-height: 170px;
+    }
+
+    .ems-content .employee-form-card {
+        padding: 22px;
+    }
+}
+
+/* Very small screens */
+
+@media (max-width: 380px) {
+    .page-header h1 {
+        font-size: 22px;
+    }
+
+    .welcome-panel {
+        padding: 22px;
+    }
+
+    .form-panel {
+        padding: 25px 18px;
+    }
+
+    .ems-centered-header .ems-header-brand h1 {
+        font-size: 18px;
+    }
+
+    .ems-page-title {
+        align-items: flex-start;
+    }
+
+    .ems-date-icon {
+        width: 43px;
+        height: 43px;
+    }
+}
